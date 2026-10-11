@@ -361,6 +361,16 @@ nagme() {
     done
 }
 
+notify-watched-dir-changes() {
+    # notify me with ha-msg.py when a directory changes
+    require-command inotifywait ha-msg.py || return 1
+    local dir="$1"
+    inotifywait -m -r -e create,delete,modify,move "$dir" \
+    | while read watchedpath action file; do
+        ha-msg.py --service "Dir Watcher" "$watchedpath$file ${action}"
+    done
+}
+
 git-nvimdiff() {
     # git diff using neovim diffview
     require-command nvim || return 1
